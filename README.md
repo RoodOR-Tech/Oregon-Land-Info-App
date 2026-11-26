@@ -6,7 +6,7 @@ It runs entirely in the browser. It has no server and no API keys, and every ser
 
 ## Use it
 
-Live at **https://roodor-tech.github.io/Oregon-Land-Info-App/**. Every push to `main` redeploys it via `.github/workflows/pages.yml`.
+Live at **https://roodor-tech.github.io/Oregon-Land-Info-App/**. GitHub Pages serves the `main` branch, so every push to `main` redeploys it.
 
 To run it locally:
 
