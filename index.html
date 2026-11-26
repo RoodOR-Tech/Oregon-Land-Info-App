@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oregon Land Check</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/esri-leaflet@3.0.12/dist/esri-leaflet.js"></script>
+<script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Oregon Land Check</h1>
+  <p class="sub">First-pass due diligence from public Oregon GIS data. A screening tool, not a substitute for title, survey or county planning.</p>
+</header>
+
+<main>
+  <section id="mapPane">
+    <div class="toolbar">
+      <form id="searchForm">
+        <input id="searchBox" type="text" placeholder="Address (e.g. 815 Ike Mooney Rd) or lat, lon" autocomplete="off">
+        <button type="submit">Find</button>
+      </form>
+      <div class="row">
+        <label>Intended use
+          <select id="intent">
+            <option value="home">Build a home</option>
+            <option value="farm">Farm / ranch</option>
+            <option value="hold">Investment hold</option>
+          </select>
+        </label>
+        <button id="drawBtn" type="button" title="Draw the parcel boundary yourself">Draw boundary</button>
+        <button id="finishBtn" type="button" hidden>Finish shape</button>
+        <button id="clearBtn" type="button">Clear</button>
+      </div>
+      <p id="hint" class="hint">Click a parcel on the map. Tax lot lines load in 20 counties (see the README); elsewhere use <b>Draw boundary</b>.</p>
+    </div>
+    <div id="map"></div>
+  </section>
+
+  <section id="reportPane">
+    <div id="empty" class="empty">
+      <h2>How it works</h2>
+      <ol>
+        <li>Search an address or pan to the land.</li>
+        <li>Click the parcel. If no tax lot loads, draw its boundary (click corners, then <b>Finish shape</b>).</li>
+        <li>The app checks the parcel against state and federal layers and flags problems.</li>
+        <li>Work through the <b>verify before you buy</b> checklist at the bottom — GIS cannot answer those.</li>
+      </ol>
+      <p class="hint">Tip: zoom in past street level to see zoning, wetlands and landslide overlays.</p>
+    </div>
+    <div id="report" hidden>
+      <div class="reportHead">
+        <div>
+          <h2 id="parcelTitle">Parcel</h2>
+          <p id="parcelMeta" class="meta"></p>
+        </div>
+        <button id="printBtn" type="button">Print</button>
+      </div>
+      <div id="verdict" class="verdict"></div>
+      <div id="record"></div>
+      <div id="checks"></div>
+      <h3>Verify before you buy</h3>
+      <p class="hint">Standard due-diligence items public GIS data can't answer. Tick them off as you go (saved in this browser only).</p>
+      <ul id="checklist" class="checklist"></ul>
+      <p class="disclaimer">Data comes from Oregon GEOHub, DLCD, DOGAMI, DSL, OWRD, FEMA and NRCS services and can be out of date or spatially imprecise. Statewide zoning is generalised; the county planning department's zoning map and code are what count.</p>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
