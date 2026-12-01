@@ -16,6 +16,20 @@
   <p class="sub">First-pass due diligence from public Oregon GIS data. A screening tool, not a substitute for title, survey or county planning.</p>
 </header>
 
+<section id="coverage" class="coverage" aria-label="County coverage">
+  <p class="covLead"><b>Does this work for my county?</b> The hazard, zoning, soil and water checks cover all 36 Oregon counties. Parcel lines and owner/assessor data are county by county, and 16 counties have none, so there you trace the boundary yourself.</p>
+  <div class="covRow">
+    <label>Your county
+      <select id="countyPick"><option value="">Choose…</option></select>
+    </label>
+    <p id="countyStatus" class="covStatus" aria-live="polite"></p>
+  </div>
+  <details>
+    <summary>Coverage for every county</summary>
+    <div id="covList" class="covList"></div>
+  </details>
+</section>
+
 <main>
   <section id="mapPane">
     <div class="toolbar">
@@ -35,7 +49,7 @@
         <button id="finishBtn" type="button" hidden>Finish shape</button>
         <button id="clearBtn" type="button">Clear</button>
       </div>
-      <p id="hint" class="hint">Click a parcel on the map. Tax lot lines load in 20 counties (see the README); elsewhere use <b>Draw boundary</b>.</p>
+      <p id="hint" class="hint">Click a parcel on the map. Tax lot lines load in 20 counties (see coverage above); elsewhere use <b>Draw boundary</b>.</p>
     </div>
     <div id="map"></div>
   </section>

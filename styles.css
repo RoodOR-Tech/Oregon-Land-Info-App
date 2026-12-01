@@ -15,7 +15,8 @@ body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-ser
 header { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
 h1 { margin: 0; font-size: 20px; }
 .sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); height: calc(100vh - 62px); }
+body { display: flex; flex-direction: column; height: 100vh; }
+main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); flex: 1; min-height: 0; }
 #mapPane { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
 #map { flex: 1; min-height: 320px; }
 .toolbar { padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -57,6 +58,7 @@ button:disabled { opacity: .6; cursor: wait; }
 #printBtn { white-space: nowrap; flex-shrink: 0; }
 .reportHead > div { min-width: 0; }
 @media (max-width: 860px) {
+  body { display: block; height: auto; }
   main { grid-template-columns: 1fr; height: auto; }
   #printBtn { font-size: 13px; padding: 4px 8px; }
   .rec { grid-template-columns: 1fr; gap: 0; }
@@ -65,7 +67,22 @@ button:disabled { opacity: .6; cursor: wait; }
   #mapPane { border-right: 0; }
 }
 @media print {
-  header, #mapPane, #printBtn { display: none; }
+  header, .coverage, #mapPane, #printBtn { display: none; }
+  body { display: block; height: auto; }
   main { display: block; height: auto; }
   #reportPane { overflow: visible; }
 }
+.coverage { padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 14px; }
+.covLead { margin: 0; }
+.covRow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 8px; }
+.covStatus { margin: 0; flex: 1; min-width: 240px; }
+.covBadge { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; }
+.covBadge.green { background: var(--green-bg); color: var(--green); }
+.covBadge.info  { background: var(--info-bg);  color: var(--info); }
+.covBadge.amber { background: var(--amber-bg); color: var(--amber); }
+.coverage details { margin-top: 6px; }
+.coverage summary { cursor: pointer; color: var(--info); font-size: 13px; }
+.covList { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; margin-top: 8px; }
+.covList p { margin: 4px 0 0; }
+.covList > .hint { grid-column: 1 / -1; }
+.covCount { color: var(--muted); font-size: 12px; }

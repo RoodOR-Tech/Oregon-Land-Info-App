@@ -75,6 +75,53 @@ const COUNTY_SOURCES = [
       situs: joinAddr(a.site_address, a.site_citystatezip), mailing: joinAddr(a.owner_address, a.owner_citystatezip) }) },
 ];
 
+/* ---------------- county coverage (shown at the top of the page) ----------------
+ * Keep in step with COUNTY_SOURCES and the README table. */
+const COVERAGE_TIERS = {
+  full: { label: 'Parcel lines + owner/assessor data', cls: 'green',
+    text: 'Click a parcel to load its boundary and the owner/assessor record. All checks run.' },
+  lines: { label: 'Parcel lines only', cls: 'info',
+    text: 'Click a parcel to load its boundary. No owner or value data; get those from the county assessor. All checks run.' },
+  partial: { label: 'Partial parcel lines', cls: 'amber',
+    text: 'Only tax lots within 1 mile of the Columbia River load. Elsewhere, draw the boundary yourself. All checks run.' },
+  none: { label: 'No parcel lines — draw the boundary', cls: 'amber',
+    text: 'No public tax lot layer. Trace the parcel with Draw boundary, using the county\'s own parcel viewer as a guide. All checks run on what you draw; no owner or value data.' },
+};
+const COUNTY_COVERAGE = {
+  Baker: 'lines', Benton: 'lines', Clackamas: 'lines', Clatsop: 'none', Columbia: 'none', Coos: 'none', Crook: 'full',
+  Curry: 'lines', Deschutes: 'full', Douglas: 'none', Gilliam: 'full', Grant: 'lines', Harney: 'lines', 'Hood River': 'full',
+  Jackson: 'lines', Jefferson: 'lines', Josephine: 'none', Klamath: 'lines', Lake: 'lines', Lane: 'none', Lincoln: 'lines',
+  Linn: 'none', Malheur: 'none', Marion: 'none', Morrow: 'lines', Multnomah: 'none', Polk: 'none', Sherman: 'partial',
+  Tillamook: 'lines', Umatilla: 'none', Union: 'none', Wallowa: 'none', Wasco: 'full', Washington: 'none', Wheeler: 'lines',
+  Yamhill: 'none',
+};
+const COUNTY_EXTRA = {
+  Crook: 'Includes taxes and county zoning.', Deschutes: 'Includes values, last sale and a DIAL link.',
+  'Hood River': 'Includes values and buildings.', Wasco: 'Owner and mailing address; no values.',
+  Gilliam: 'Owner, mailing address and property class; no values.',
+  Morrow: 'Boundary only; no owner.',
+};
+const ALWAYS_LIMITS = 'In every county: zoning is the generalised statewide layer (the county decides), and slope needs lidar, which does not cover all land.';
+function coverageHtml(name) {
+  const t = COVERAGE_TIERS[COUNTY_COVERAGE[name]];
+  if (!t) return '';
+  return `<span class="covBadge ${t.cls}">${esc(t.label)}</span> ${esc(t.text)}${COUNTY_EXTRA[name] ? ` ${esc(COUNTY_EXTRA[name])}` : ''}`;
+}
+function setupCoverage() {
+  const names = Object.keys(COUNTY_COVERAGE);
+  $('countyPick').insertAdjacentHTML('beforeend', names.map(n => `<option>${esc(n)}</option>`).join(''));
+  $('countyPick').onchange = () => showCountyCoverage($('countyPick').value);
+  $('covList').innerHTML = Object.entries(COVERAGE_TIERS).map(([k, t]) => {
+    const list = names.filter(n => COUNTY_COVERAGE[n] === k);
+    return `<div><span class="covBadge ${t.cls}">${esc(t.label)}</span> <span class="covCount">${list.length}</span><p>${list.map(esc).join(', ')}</p></div>`;
+  }).join('') + `<p class="hint">${esc(ALWAYS_LIMITS)} County services are third-party and can go offline without notice.</p>`;
+  try { const saved = localStorage.getItem('olc:county'); if (saved && COUNTY_COVERAGE[saved]) { $('countyPick').value = saved; showCountyCoverage(saved); } } catch { /* storage blocked */ }
+}
+function showCountyCoverage(name) {
+  $('countyStatus').innerHTML = name ? coverageHtml(name) : '';
+  try { name ? localStorage.setItem('olc:county', name) : localStorage.removeItem('olc:county'); } catch { /* storage blocked */ }
+}
+
 const tableRows = async (url, where, extra = {}) =>
   (await arc(url, { where, outFields: '*', returnGeometry: false, ...extra })).features.map(f => f.attributes);
 const sq = s => String(s).replace(/'/g, "''");
@@ -617,6 +664,13 @@ $('searchForm').onsubmit = async e => {
     const f = r.features[0];
     map.setView([f.geometry.y, f.geometry.x], 18);
     L.popup().setLatLng([f.geometry.y, f.geometry.x]).setContent(`${esc(f.attributes.ADDRESS_FULL)}<br>${esc(f.attributes.Inc_Muni || f.attributes.Uninc_Comm || '')} ${esc(f.attributes.County || '')}${r.features.length > 1 ? `<br><small>${r.features.length} matches; showing first</small>` : ''}`).openOn(map);
-    $('hint').textContent = 'Now click the parcel.';
+    const cn = String(f.attributes.County || '').replace(/ County$/i, '');
+    if (COUNTY_COVERAGE[cn]) { $('countyPick').value = cn; showCountyCoverage(cn); }
+    const tier = COUNTY_COVERAGE[cn];
+    $('hint').innerHTML = tier === 'none' ? `${esc(cn)} County has no public tax lots. Use <b>Draw boundary</b> to trace the parcel.`
+      : tier === 'partial' ? `Click the parcel. If no tax lot loads (${esc(cn)} County publishes only lots near the Columbia), use <b>Draw boundary</b>.`
+      : 'Now click the parcel.';
   } catch { $('hint').textContent = 'Address service unavailable.'; }
 };
+
+setupCoverage();

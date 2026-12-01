@@ -37,6 +37,8 @@ Then open http://localhost:8000.
 | Morrow | ✓ | – | – | – | – | | County planning (`services6.arcgis.com/MQGnkVpUbcAxMorv`) |
 | Baker, Benton, Clackamas, Curry, Grant, Harney, Jackson, Jefferson, Klamath, Lake, Lincoln, Tillamook, Wheeler | ✓ | – | – | – | – | mailing address | OWRD public tax lot view |
 
+The same coverage is shown at the top of the app: a county picker says what works in that county, and an address search sets it automatically. The data lives in `COUNTY_COVERAGE` in `app.js`; update it when a county source is added or removed.
+
 Property class codes starting with 5 (farm) or 6 (forest) trigger a "special assessment" caution, because disqualification can bring back taxes. Rest of Sherman County: no public parcel layer found, so draw the boundary.
 
 ## Checks and sources
